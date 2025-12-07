@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KAITE – AI Learning Tutor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="stylesheet" href="style.css" />
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top bar -->
+    <header class="app-header">
+      <h1 class="app-title">KAITE – AI Learning Tutor</h1>
+      <div class="app-header-right">
+        <span id="currentStudentLabel" class="badge"></span>
+        <button id="teacherBtn" class="btn btn--secondary">👨‍🏫 Teacher</button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- ================= WELCOME SCREEN ================= -->
+      <section id="welcomeScreen" class="screen">
+        <div class="card">
+          <h2>Welcome to KAITE</h2>
+          <p>Enter your details to start your personalized AI learning journey.</p>
+
+          <form id="studentForm" class="form">
+            <div class="form-group">
+              <label for="studentNameInput">Name</label>
+              <input
+                id="studentNameInput"
+                type="text"
+                placeholder="Enter your name"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="studentAgeInput">Age (optional)</label>
+              <input
+                id="studentAgeInput"
+                type="number"
+                min="8"
+                max="16"
+                placeholder="12"
+              />
+            </div>
+
+            <button type="submit" class="btn btn--primary btn--lg">
+              Start learning →
+            </button>
+          </form>
+        </div>
+      </section>
+
+            <!-- PRE-SCREEN TEST SCREEN -->
+      <section id="preScreenScreen" class="screen">
+        <div class="card">
+          <h2>Quick Pre-screen</h2>
+          <p>
+            Answer a few questions so KAITE can adjust the level of the lessons for you.
+          </p>
+
+          <!-- Q1 -->
+          <div class="form-group">
+            <p><strong>1. How familiar are you with AI?</strong></p>
+            <label>
+              <input type="radio" name="ps_q1" value="0">
+              I’ve never really learned about it
+            </label><br>
+            <label>
+              <input type="radio" name="ps_q1" value="1">
+              I’ve heard about AI but don’t know details
+            </label><br>
+            <label>
+              <input type="radio" name="ps_q1" value="2">
+              I understand some basic AI ideas
+            </label><br>
+            <label>
+              <input type="radio" name="ps_q1" value="3">
+              I’m very comfortable with AI concepts
+            </label>
+          </div>
+
+          <!-- Q2 -->
+          <div class="form-group">
+            <p><strong>2. How comfortable are you with numbers and graphs?</strong></p>
+            <label>
+              <input type="radio" name="ps_q2" value="0">
+              Not comfortable at all
+            </label><br>
+            <label>
+              <input type="radio" name="ps_q2" value="1">
+              A little bit comfortable
+            </label><br>
+            <label>
+              <input type="radio" name="ps_q2" value="2">
+              Comfortable with basic charts and percentages
+            </label><br>
+            <label>
+              <input type="radio" name="ps_q2" value="3">
+              Very comfortable (I like numbers!)
+            </label>
+          </div>
+
+          <!-- Q3 -->
+          <div class="form-group">
+            <p><strong>3. What describes you best as a learner?</strong></p>
+            <label>
+              <input type="radio" name="ps_q3" value="0">
+              I like simple explanations and many examples
+            </label><br>
+            <label>
+              <input type="radio" name="ps_q3" value="1">
+              I’m okay with a bit of detail
+            </label><br>
+            <label>
+              <input type="radio" name="ps_q3" value="2">
+              I enjoy challenge and deeper concepts
+            </label><br>
+            <label>
+              <input type="radio" name="ps_q3" value="3">
+              I already know some AI and want to go deeper
+            </label>
+          </div>
+
+          <p id="preScreenResult" class="text-muted"></p>
+
+          <div class="button-group">
+            <button id="preScreenSubmitBtn" class="btn btn--primary">
+              Finish Pre-screen
+            </button>
+            <button
+              id="preScreenContinueBtn"
+              class="btn btn--secondary"
+              style="display: none;"
+            >
+              Continue to Topics →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TOPIC SELECTION ================= -->
+      <section id="topicScreen" class="screen">
+        <div class="card">
+          <h2>Hi, <span id="welcomeStudentName"></span> 👋</h2>
+          <p>Select a topic to begin:</p>
+          <div id="topicsGrid" class="topics-grid"></div>
+        </div>
+      </section>
+
+      <!-- ================= LESSON SCREEN ================= -->
+      <section id="lessonScreen" class="screen">
+        <div class="card">
+          <button class="btn btn--ghost" id="backToTopicsBtn">← Back to Topics</button>
+          <h2 id="lessonTitle"></h2>
+          <p id="lessonLevel" class="text-muted"></p>
+          <div id="lessonBody" class="lesson-body"></div>
+
+          <div class="button-group">
+            <button id="startQuestionsBtn" class="btn btn--primary btn--lg">
+              Start Questions →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= QUESTIONS SCREEN ================= -->
+      <section id="questionsScreen" class="screen">
+        <div class="card">
+          <div class="question-header">
+            <span id="questionNumber" class="badge badge--info"></span>
+          </div>
+
+          <h2 id="questionText"></h2>
+
+          <!-- MCQ options -->
+          <div id="optionsContainer" class="options-container"></div>
+
+          <!-- Short answer / reasoning text -->
+          <textarea
+            id="answerText"
+            class="text-input"
+            rows="3"
+            style="display: none;"
+            placeholder="Type your answer here..."
+          ></textarea>
+          <textarea
+            id="reasoningText"
+            class="text-input"
+            rows="3"
+            style="display: none;"
+            placeholder="Explain your thinking here..."
+          ></textarea>
+
+          <div class="button-group">
+            <button id="backToLessonBtn" class="btn btn--ghost">
+              ← Back to Lesson
+            </button>
+            <button id="submitAnswerBtn" class="btn btn--primary">
+              Submit Answer
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FEEDBACK SCREEN ================= -->
+      <section id="feedbackScreen" class="screen">
+        <div id="feedbackContent" class="card"></div>
+
+        <div class="button-group">
+          <button id="nextQuestionBtn" class="btn btn--primary">
+            Next Question →
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= SUMMARY SCREEN ================= -->
+      <section id="summaryScreen" class="screen">
+        <div id="summaryContent" class="card"></div>
+
+        <div class="button-group">
+          <button id="backToHomeBtn" class="btn btn--secondary">
+            ← Back to Home
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= TEACHER DASHBOARD SCREEN ================= -->
+      <section id="teacherScreen" class="screen">
+        <div id="teacherContent" class="card">
+          <h2>Teacher Dashboard</h2>
+          <p>Loading data…</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= TEACHER LOGIN MODAL ================= -->
+  <div id="teacherModal" class="modal" style="display: none;">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <h2>Teacher Login</h2>
+      <form id="teacherLoginForm" class="form">
+        <div class="form-group">
+          <label for="teacherPasswordInput">Password</label>
+          <input
+            id="teacherPasswordInput"
+            type="password"
+            placeholder="Enter teacher password"
+            required
+          />
+        </div>
+        <p id="teacherError" class="text-error"></p>
+        <div class="button-group">
+          <button type="submit" class="btn btn--primary">Login</button>
+          <button type="button" id="closeTeacherModalBtn" class="btn btn--ghost">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

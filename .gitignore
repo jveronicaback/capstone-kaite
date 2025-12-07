@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# SQLite databases
+*.sqlite
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Node (future-proof)
+node_modules/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
