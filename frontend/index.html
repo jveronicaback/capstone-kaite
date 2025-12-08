@@ -6,7 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <link rel="stylesheet" href="style.css" />
-  <script defer src="app.js"></script>
+  <script src="app.js"></script>
+  <script src="test-scenario.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -20,42 +21,57 @@
     </header>
 
     <main class="app-main">
-      <!-- ================= WELCOME SCREEN ================= -->
-      <section id="welcomeScreen" class="screen">
-        <div class="card">
+      <!-- WELCOME / HOME SCREEN -->
+      <div id="welcomeScreen" class="screen active">
+        <div class="card welcome-card">
           <h2>Welcome to KAITE</h2>
-          <p>Enter your details to start your personalized AI learning journey.</p>
+          <p class="subtitle">
+            Your AI literacy tutor. Enter your info to get started, or run a test simulation.
+          </p>
 
           <form id="studentForm" class="form">
             <div class="form-group">
-              <label for="studentNameInput">Name</label>
+              <label for="studentNameInput" class="form-label">Your name</label>
               <input
                 id="studentNameInput"
                 type="text"
-                placeholder="Enter your name"
+                class="form-control"
+                placeholder="e.g., Alex"
                 required
               />
             </div>
 
             <div class="form-group">
-              <label for="studentAgeInput">Age (optional)</label>
+              <label for="studentAgeInput" class="form-label">Your age</label>
               <input
                 id="studentAgeInput"
                 type="number"
+                class="form-control"
                 min="8"
-                max="16"
-                placeholder="12"
+                max="18"
+                placeholder="e.g., 12"
               />
             </div>
 
-            <button type="submit" class="btn btn--primary btn--lg">
-              Start learning →
-            </button>
+            <div class="button-group">
+              <button type="submit" class="btn btn--primary btn--lg">
+                Start learning →
+              </button>
+
+              <!-- TEST SIMULATION BUTTON ON HOME SCREEN -->
+              <button
+                type="button"
+                class="btn btn--secondary btn--lg"
+                onclick="openTestModal()"
+              >
+                🧪 Run Test Scenarios
+              </button>
+            </div>
           </form>
         </div>
-      </section>
+      </div>
 
-            <!-- PRE-SCREEN TEST SCREEN -->
+      <!-- PRE-SCREEN TEST SCREEN -->
       <section id="preScreenScreen" class="screen">
         <div class="card">
           <h2>Quick Pre-screen</h2>
@@ -68,11 +84,11 @@
             <p><strong>1. How familiar are you with AI?</strong></p>
             <label>
               <input type="radio" name="ps_q1" value="0">
-              I’ve never really learned about it
+              I've never really learned about it
             </label><br>
             <label>
               <input type="radio" name="ps_q1" value="1">
-              I’ve heard about AI but don’t know details
+              I've heard about AI but don't know details
             </label><br>
             <label>
               <input type="radio" name="ps_q1" value="2">
@@ -80,7 +96,7 @@
             </label><br>
             <label>
               <input type="radio" name="ps_q1" value="3">
-              I’m very comfortable with AI concepts
+              I'm very comfortable with AI concepts
             </label>
           </div>
 
@@ -114,7 +130,7 @@
             </label><br>
             <label>
               <input type="radio" name="ps_q3" value="1">
-              I’m okay with a bit of detail
+              I'm okay with a bit of detail
             </label><br>
             <label>
               <input type="radio" name="ps_q3" value="2">
@@ -149,6 +165,17 @@
           <h2>Hi, <span id="welcomeStudentName"></span> 👋</h2>
           <p>Select a topic to begin:</p>
           <div id="topicsGrid" class="topics-grid"></div>
+
+          <!-- TEST BUTTON SECTION -->
+          <div style="margin-top: 40px; padding-top: 40px; border-top: 2px solid var(--color-border); text-align: center;">
+            <h3 style="margin-bottom: 20px; color: var(--color-primary);">🧪 Testing & Simulation</h3>
+            <button class="btn btn--secondary btn--lg" onclick="openTestModal()" style="margin-bottom: 20px;">
+              🧪 Run Test Scenarios (Demo Mode)
+            </button>
+            <p style="color: var(--color-text-light); font-size: 0.9rem;">
+              Test the system with predefined performance levels (Excellent, Average, Poor)
+            </p>
+          </div>
         </div>
       </section>
 
@@ -223,7 +250,12 @@
         <div id="summaryContent" class="card"></div>
 
         <div class="button-group">
-          <button id="backToHomeBtn" class="btn btn--secondary">
+          <!-- BACK TO HOME BUTTON FOR TEST MODE -->
+          <button id="backToHomeBtn" class="btn btn--secondary" style="display: none;" onclick="backToHome()">
+            ← Back to Home
+          </button>
+          <!-- Original back button for normal mode -->
+          <button id="backToHomeOriginalBtn" class="btn btn--secondary">
             ← Back to Home
           </button>
         </div>
@@ -264,5 +296,73 @@
       </form>
     </div>
   </div>
+
+  <!-- TEST SCENARIOS MODAL (FIX: Use style.display instead of class) -->
+  <div id="testModal" style="display: none;" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>🧪 Run Test Scenarios</h3>
+        <button class="close-btn" type="button" onclick="closeTestModal()">
+          ×
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>
+          Choose a simulated student performance level. KAITE will auto-complete
+          the "What is AI?" topic with pre-generated answers.
+        </p>
+        <div class="button-group">
+          <button
+            type="button"
+            class="btn btn--primary"
+            onclick="startTestScenario('excellent')"
+          >
+            🏆 Excellent (Alex)
+          </button>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            onclick="startTestScenario('average')"
+          >
+            📚 Average (Brian)
+          </button>
+          <button
+            type="button"
+            class="btn btn--secondary"
+            onclick="startTestScenario('poor')"
+          >
+            📖 Needs Practice (Todd)
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn btn--secondary"
+          onclick="closeTestModal()"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPTIONAL: small toast message -->
+  <div
+    id="testProgressMessage"
+    style="display: none;"
+    class="modal"
+  >
+    <span>Test scenarios are only available for "What is AI?" topic.</span>
+    <button
+      type="button"
+      class="close-btn"
+      style="margin-left: 12px;"
+      onclick="closeTestProgressMessage()"
+    >
+      ×
+    </button>
+  </div>
+
 </body>
 </html>

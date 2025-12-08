@@ -1,8 +1,10 @@
 # backend/routes/answers.py
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+
 from database import get_db, Student, StudentSession, StudentAnswer
-from models import AnswerSubmit, AnswerEvaluation, SessionSummary
+from models import AnswerSubmit, SessionSummary
 from utils import (
     evaluate_answer_with_grace,
     evaluate_multiple_choice,
@@ -11,15 +13,16 @@ from utils import (
     calculate_session_stats,
 )
 from datetime import datetime
-from typing import List, Dict, Any
+from typing import Dict, Any
 
 router = APIRouter(prefix="/answers", tags=["answers"])
 
-# Store active session data (in production, use database)
+# Store active session data (in production, prefer database)
 ACTIVE_SESSIONS: Dict[str, Dict[str, Any]] = {}
 
 # Import lesson data
 from routes.lessons import LESSONS
+
 
 # ============================================================================
 # EVALUATE SINGLE ANSWER
@@ -34,24 +37,7 @@ def submit_answer(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """
-    Submit an answer and get immediate feedback with grading
-
-    Request:
-        {
-            "question_index": 0,
-            "user_answer": "..."
-        }
-
-    Response:
-        {
-            "question_index": 0,
-            "is_correct": true/false,
-            "status": "correct|partial|incorrect",
-            "score": 0-100,
-            "explanation": "...",
-            "hints": [...],
-            "feedback": "..."
-        }
+    Submit an answer and get immediate feedback with grading.
     """
 
     # Validate topic exists
@@ -62,11 +48,11 @@ def submit_answer(
     question_index = answer_data.question_index
 
     # Validate question index
-    if question_index >= len(lesson["questions"]):
+    if question_index < 0 or question_index >= len(lesson["questions"]):
         raise HTTPException(status_code=400, detail="Question index out of range")
 
     question = lesson["questions"][question_index]
-    user_answer = answer_data.user_answer.strip()
+    user_answer = (answer_data.user_answer or "").strip()
 
     # Validate answer is not empty
     if not user_answer:
@@ -74,19 +60,26 @@ def submit_answer(
 
     # Evaluate based on question type
     if question["type"] == "multiple_choice":
-        # For multiple choice, user_answer should be the selected option index
+        # user_answer is the selected option index as string
         try:
             selected_option = int(user_answer)
-            result = evaluate_multiple_choice(selected_option, question["correct"])
         except ValueError:
             raise HTTPException(status_code=400, detail="Invalid option selection")
-    else:
-        # Short answer or reasoning
-        result = evaluate_answer_with_grace(
-            question["type"], question.get("acceptableKeywords", []), user_answer
-        )
 
-    # Store answer in database
+        correct_index = question.get("correctIndex")
+        if correct_index is None:
+            raise HTTPException(
+                status_code=500,
+                detail="Question is missing 'correctIndex' field on backend",
+            )
+
+        result = evaluate_multiple_choice(selected_option, correct_index)
+    else:
+        # Short text / reasoning questions
+        keywords = question.get("keywords", [])
+        result = evaluate_answer_with_grace(question["type"], keywords, user_answer)
+
+    # Track session in memory
     session_key = f"{student_name}_{topic}"
     if session_key not in ACTIVE_SESSIONS:
         ACTIVE_SESSIONS[session_key] = {
@@ -133,19 +126,7 @@ def complete_session(
     student_name: str, topic: str, db: Session = Depends(get_db)
 ) -> SessionSummary:
     """
-    Complete a learning session and store results in database
-
-    Response:
-        {
-            "topic": "What is AI?",
-            "total_score": 85.5,
-            "grade": "Good",
-            "stars": "⭐⭐⭐⭐",
-            "correct_count": 4,
-            "partial_count": 1,
-            "incorrect_count": 1,
-            "recommendation": "..."
-        }
+    Complete a learning session and store results in database.
     """
 
     session_key = f"{student_name}_{topic}"
@@ -157,7 +138,7 @@ def complete_session(
     session_data = ACTIVE_SESSIONS[session_key]
 
     # Calculate scores
-    from utils import calculate_session_score, calculate_session_stats
+    from utils import calculate_session_score
 
     stats = calculate_session_stats(session_data["scores"], session_data["statuses"])
     total_score = calculate_session_score(session_data["scores"])
@@ -225,8 +206,10 @@ def complete_session(
 
 
 @router.get("/{student_name}/{topic}/history")
-def get_session_history(student_name: str, topic: str, db: Session = Depends(get_db)):
-    """Get all answers from a specific student session"""
+def get_session_history(
+    student_name: str, topic: str, db: Session = Depends(get_db)
+) -> Dict[str, Any]:
+    """Get all answers from the most recent session on a topic for a student."""
 
     student = db.query(Student).filter(Student.name == student_name).first()
     if not student:
